@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One Image: Rain Starts the Second the Laundry Goes Out -- v4: raindrops queued, cloud on the stopwatch.
+"""One Image: Rain Starts the Second the Laundry Goes Out -- v5: she walks away proud, rain curtain behind her.
 
 Pure standard library: a small scanline rasterizer supersampled 2x and
 box-downsampled, plus a hand-rolled PNG encoder (zlib + struct).
@@ -365,40 +365,33 @@ def rain(cv, x0, x1, y0, y1, n, r=26, seed=7, face=False):
 
 
 def scene(cv):
-    # The drops have been queuing behind the cloud, stopwatch running,
-    # waiting for the last shirt to go up.
+    # Job done, basket empty, walking away proud -- while behind her
+    # a curtain of rain soaks the left half of the line.
     sky(cv)
-    sun(cv, 112, 122, 70, fleeing=True)
-    cloud(cv, 470, 210, 320, 165, expr="watch", look=(0.85, 0.55))
-    # stopwatch in the cloud's puff hand, needle at the top
-    cv.line(720, 300, 838, 330, 34, OUT)
-    cv.line(720, 300, 838, 330, 24, CLOUD)
-    oe(cv, 878, 402, 78, 78, WHITE, w=9)
-    cv.rect(858, 300, 898, 328, OUT)
-    cv.rect(866, 308, 890, 322, RED)
-    for i in range(12):
-        a = i / 12 * 2 * math.pi
-        cv.line(878 + 54 * math.cos(a), 402 + 54 * math.sin(a),
-                878 + 66 * math.cos(a), 402 + 66 * math.sin(a), 7, OUT)
-    cv.line(878, 402, 878, 348, 11, RED)
-    cv.ellipse(878, 402, 13, 13, OUT)
-    # the queue of impatient drops, faces on, lined up behind the cloud
-    for i, (x, y, r) in enumerate(((150, 330, 40), (238, 300, 46), (150, 452, 44),
-                                   (252, 428, 38), (356, 356, 34))):
-        cv.drop(x, y, r, DROP, tilt=0.12, face=True)
-    clothesline(cv, 70, 954, 560)
-    shirt(cv, 130, line_y(205, 70, 954, 560) + 26, 156, 200, WHITE)
-    pants(cv, 360, line_y(430, 70, 954, 560) + 26, 144, 220, TEAL)
-    shirt(cv, 580, line_y(655, 70, 954, 560) + 26, 156, 200, PINK)
-    # owner just pinning the last sock, back half-turned, unaware
-    person(cv, 796, 966, 440, "happy", (0.1, -0.52), (0.3, -0.46),
-           shirt_col=PURPLE, pants_col=(70, 90, 180))
-    sock(cv, 892, line_y(920, 70, 954, 560) + 26, 52, 112, YELLOW)
-    basket(cv, 640, 886, 180)
-    # first three drops released, diving for the shirts
-    for x, y in ((300, 520), (500, 500), (700, 528)):
-        cv.line(x - 26, y - 74, x - 8, y - 30, 8, DROP_L)
-        cv.drop(x, y, 34, DROP, tilt=0.2, face=True)
+    sun(cv, 906, 126, 76)
+    cloud(cv, 330, 176, 320, 155, expr="wink", look=(0.4, 0.8))
+    # rain curtain: a hard-edged sheet over the left half only
+    cv.rect(36, 320, 560, 820, (120, 175, 235))
+    cv.rect(36, 320, 560, 820, (120, 175, 235))
+    for x in range(70, 556, 46):
+        cv.line(x, 330, x - 26, 812, 9, DROP_L)
+    cv.line(560, 316, 560, 824, 8, OUT)
+    clothesline(cv, 70, 954, 452)
+    shirt(cv, 120, line_y(195, 70, 954, 452) + 26, 156, 204, WET, wet=0.85)
+    pants(cv, 340, line_y(412, 70, 954, 452) + 26, 146, 226, (90, 110, 160), wet=0.7)
+    shirt(cv, 590, line_y(665, 70, 954, 452) + 26, 156, 204, WHITE)
+    sock(cv, 820, line_y(852, 70, 954, 452) + 26, 62, 126, RED)
+    rain(cv, 60, 545, 340, 760, 30, r=26, seed=13)
+    # puddle spreading under the soaked half
+    cv.ellipse(300, 912, 250, 42, DROP)
+    cv.ellipse(300, 904, 190, 30, DROP_L)
+    # owner foreground right, smug, empty basket swinging, not looking back
+    person(cv, 800, 982, 540, "smug", (-0.36, 0.3), (0.34, 0.18),
+           look=(0.6, -0.2), shirt_col=TEAL, pants_col=(180, 90, 90))
+    basket(cv, 612, 838, 200)
+    # one drop bouncing off the dry shirt's shoulder, about to ruin it
+    cv.drop(668, 408, 30, DROP, tilt=0.2)
+    cv.arc(668, 408, 56, 46, math.pi * 1.15, math.pi * 1.6, 7, DROP_L)
 
 
 def main():
