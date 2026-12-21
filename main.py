@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One Image: Rain Starts the Second the Laundry Goes Out -- v1: the cloud holding its laugh for the last pin.
+"""One Image: Rain Starts the Second the Laundry Goes Out -- v2: rain only over the laundry, sun everywhere else.
 
 Pure standard library: a small scanline rasterizer supersampled 2x and
 box-downsampled, plus a hand-rolled PNG encoder (zlib + struct).
@@ -365,26 +365,26 @@ def rain(cv, x0, x1, y0, y1, n, r=26, seed=7, face=False):
 
 
 def scene(cv):
-    # The cloud has been holding it in all morning. One pin left.
+    # Blue sky, shining sun -- and one small cloud raining on exactly
+    # the laundry and nothing else. The owner holds the empty basket.
     sky(cv)
-    sun(cv, 118, 128, 74, fleeing=True)
-    cloud(cv, 640, 178, 330, 158, expr="hold")
-    # one trembling drop escaping early, right above the last sock
-    cv.drop(468, 348, 42, DROP, tilt=0.1)
-    cv.arc(468, 348, 74, 62, math.pi * 1.2, math.pi * 1.62, 7, DROP_L)
-    cv.arc(468, 348, 100, 86, math.pi * 1.28, math.pi * 1.56, 7, DROP_L)
-    clothesline(cv, 70, 954, 408)
-    shirt(cv, 120, line_y(190, 70, 954, 408) + 26, 150, 196, WHITE)
-    pants(cv, 330, line_y(400, 70, 954, 408) + 26, 140, 216, PURPLE)
-    shirt(cv, 560, line_y(630, 70, 954, 408) + 26, 150, 196, RED)
-    sock(cv, 786, line_y(820, 70, 954, 408) + 26, 62, 128, TEAL)
-    # owner on tiptoe, both hands on the very last pin, still smiling
-    person(cv, 452, 958, 470, "happy", (-0.1, -0.52), (0.04, -0.58),
-           shirt_col=YELLOW, pants_col=(70, 90, 180))
-    pin(cv, 468, 392, RED)
-    basket(cv, 250, 872, 190)
-    # a few drops already leaking from the cloud's other side
-    rain(cv, 700, 940, 340, 520, 7, r=24, seed=11)
+    sun(cv, 130, 140, 88)
+    sun(cv, 902, 118, 64)
+    # the one guilty patch of grey
+    cv.blob(560, 300, 330, 250, (150, 168, 196), 0.1, 1.3)
+    cloud(cv, 560, 168, 300, 140, expr="smug", look=(-0.2, 0.9))
+    clothesline(cv, 250, 954, 440)
+    shirt(cv, 330, line_y(405, 250, 954, 440) + 26, 160, 208, WHITE, wet=0.42)
+    pants(cv, 560, line_y(630, 250, 954, 440) + 26, 146, 226, RED, wet=0.3)
+    shirt(cv, 760, line_y(830, 250, 954, 440) + 26, 146, 196, TEAL, wet=0.5)
+    # rain falls in a neat column over the line only; the yard stays dry
+    rain(cv, 300, 930, 330, 700, 34, r=27, seed=5)
+    # owner standing in sunshine, empty basket, staring up at the cloud
+    person(cv, 168, 966, 500, "betrayed", (-0.22, 0.34), (0.22, 0.34),
+           look=(0.75, -0.85), shirt_col=RED, pants_col=(60, 130, 110))
+    basket(cv, 168, 800, 230)
+    # one drop has just landed on the owner's nose, outside the patch
+    cv.drop(268, 452, 28, DROP, tilt=0.15)
 
 
 def main():
