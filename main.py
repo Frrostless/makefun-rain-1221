@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One Image: Rain Starts the Second the Laundry Goes Out -- v2: rain only over the laundry, sun everywhere else.
+"""One Image: Rain Starts the Second the Laundry Goes Out -- v3: first fat drop, dead centre of the white shirt.
 
 Pure standard library: a small scanline rasterizer supersampled 2x and
 box-downsampled, plus a hand-rolled PNG encoder (zlib + struct).
@@ -365,26 +365,34 @@ def rain(cv, x0, x1, y0, y1, n, r=26, seed=7, face=False):
 
 
 def scene(cv):
-    # Blue sky, shining sun -- and one small cloud raining on exactly
-    # the laundry and nothing else. The owner holds the empty basket.
-    sky(cv)
-    sun(cv, 130, 140, 88)
-    sun(cv, 902, 118, 64)
-    # the one guilty patch of grey
-    cv.blob(560, 300, 330, 250, (150, 168, 196), 0.1, 1.3)
-    cloud(cv, 560, 168, 300, 140, expr="smug", look=(-0.2, 0.9))
-    clothesline(cv, 250, 954, 440)
-    shirt(cv, 330, line_y(405, 250, 954, 440) + 26, 160, 208, WHITE, wet=0.42)
-    pants(cv, 560, line_y(630, 250, 954, 440) + 26, 146, 226, RED, wet=0.3)
-    shirt(cv, 760, line_y(830, 250, 954, 440) + 26, 146, 196, TEAL, wet=0.5)
-    # rain falls in a neat column over the line only; the yard stays dry
-    rain(cv, 300, 930, 330, 700, 34, r=27, seed=5)
-    # owner standing in sunshine, empty basket, staring up at the cloud
-    person(cv, 168, 966, 500, "betrayed", (-0.22, 0.34), (0.22, 0.34),
-           look=(0.75, -0.85), shirt_col=RED, pants_col=(60, 130, 110))
-    basket(cv, 168, 800, 230)
-    # one drop has just landed on the owner's nose, outside the patch
-    cv.drop(268, 452, 28, DROP, tilt=0.15)
+    # Close-up: the whitest shirt, the first fat drop dead centre,
+    # and the owner's face collapsing beside it.
+    sky(cv, top=(96, 110, 150), bot=(170, 190, 220), ground=880)
+    cloud(cv, 512, 128, 420, 150, expr="smug", look=(0.0, 0.95))
+    clothesline(cv, 40, 984, 330, sag=18)
+    shirt(cv, 66, line_y(140, 40, 984, 330, 18) + 24, 160, 210, TEAL)
+    shirt(cv, 812, line_y(880, 40, 984, 330, 18) + 24, 146, 196, YELLOW)
+    # the hero white shirt, huge, centre frame
+    shirt(cv, 322, 356, 380, 430, WHITE)
+    # the splat: one enormous drop bursting on the chest
+    cv.blob(512, 560, 128, 104, DROP, 0.22, 0.7)
+    cv.blob(496, 540, 78, 60, DROP_L, 0.2, 2.1)
+    for a in range(10):
+        ang = a / 10 * 2 * math.pi + 0.3
+        x, y = 512 + 168 * math.cos(ang), 560 + 138 * math.sin(ang)
+        cv.line(512 + 118 * math.cos(ang), 560 + 96 * math.sin(ang), x, y, 9, DROP)
+        cv.ellipse(x, y, 15, 19, DROP)
+    for dx, ln in ((-70, 120), (0, 168), (72, 104)):
+        cv.line(512 + dx, 640, 512 + dx + 6, 640 + ln, 13, DROP)
+        cv.ellipse(518 + dx, 652 + ln, 14, 18, DROP)
+    # next drops already on their way down
+    rain(cv, 120, 920, 300, 520, 16, r=30, seed=9)
+    # owner's enormous betrayed face, lower right, hands on cheeks
+    face(cv, 812, 756, 168, "shock", look=(-0.55, -0.8))
+    oe(cv, 662, 806, 52, 66, SKIN, rot=0.5, w=7)
+    oe(cv, 962, 806, 52, 66, SKIN, rot=-0.5, w=7)
+    cv.drop(668, 640, 34, DROP_L, tilt=-0.7)
+    cv.drop(952, 628, 30, DROP_L, tilt=0.7)
 
 
 def main():
